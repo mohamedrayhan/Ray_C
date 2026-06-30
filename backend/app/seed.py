@@ -42,7 +42,7 @@ PERMISSIONS = [
 ]
 
 async def seed_database():
-    engine = create_async_engine(settings.DATABASE_URL, statement_cache_size=0)
+    engine = create_async_engine(settings.DATABASE_URL, connect_args={"statement_cache_size": 0})
     async_session = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
     
     async with async_session() as session:

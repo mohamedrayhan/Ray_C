@@ -55,7 +55,7 @@ async def run_migrations_online_async() -> None:
     connectable = create_async_engine(
         settings.DATABASE_URL,
         poolclass=pool.NullPool,
-        statement_cache_size=0,
+        connect_args={"statement_cache_size": 0},
     )
 
     async with connectable.connect() as connection:

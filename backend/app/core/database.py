@@ -9,7 +9,7 @@ engine = create_async_engine(
     max_overflow=30,
     pool_pre_ping=True,
     echo=False,
-    statement_cache_size=0,
+    connect_args={"statement_cache_size": 0},
 )
 
 SessionLocal = async_sessionmaker(
