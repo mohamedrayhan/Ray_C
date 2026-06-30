@@ -1,3 +1,12 @@
+---
+title: Ray-C CRM
+emoji: 🛡️
+colorFrom: purple
+colorTo: indigo
+sdk: docker
+pinned: false
+---
+
 # Enterprise CRM for CCTV & Security Providers
 
 A modular, highly scalable enterprise-grade CRM system designed for security solution providers.
