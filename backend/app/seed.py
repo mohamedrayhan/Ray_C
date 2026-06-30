@@ -103,7 +103,7 @@ async def seed_database():
         # Link Service Engineer
         engineer_role = role_map.get("Service Engineer")
         if engineer_role:
-            for p_name in ["lead:read", "project:read", "complaint:read", "complaint:write", "inventory:read"]:
+            for p_name in ["customer:read", "lead:read", "project:read", "complaint:read", "complaint:write", "inventory:read"]:
                 p = perm_map.get(p_name)
                 if p:
                     role_perms_to_link.append((engineer_role.id, p.id))
@@ -111,7 +111,7 @@ async def seed_database():
         # Link Technician
         tech_role = role_map.get("Technician")
         if tech_role:
-            for p_name in ["lead:read", "project:read", "complaint:read", "complaint:write", "inventory:read"]:
+            for p_name in ["customer:read", "lead:read", "project:read", "complaint:read", "complaint:write", "inventory:read"]:
                 p = perm_map.get(p_name)
                 if p:
                     role_perms_to_link.append((tech_role.id, p.id))

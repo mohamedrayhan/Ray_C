@@ -51,6 +51,7 @@ export const Appointments: React.FC = () => {
 
   // Calendar states
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
 
@@ -171,6 +172,7 @@ export const Appointments: React.FC = () => {
   const startDayOfWeek = new Date(currentYear, currentMonth, 1).getDay();
 
   const handlePrevMonth = () => {
+    setSelectedDay(null);
     if (currentMonth === 0) {
       setCurrentMonth(11);
       setCurrentYear(currentYear - 1);
@@ -180,6 +182,7 @@ export const Appointments: React.FC = () => {
   };
 
   const handleNextMonth = () => {
+    setSelectedDay(null);
     if (currentMonth === 11) {
       setCurrentMonth(0);
       setCurrentYear(currentYear + 1);
@@ -189,10 +192,7 @@ export const Appointments: React.FC = () => {
   };
 
   const handleDayClick = (day: number) => {
-    // Format date string for datetime-local input
-    const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}T09:00`;
-    setScheduledAt(dateStr);
-    setIsModalOpen(true);
+    setSelectedDay(day === selectedDay ? null : day);
   };
 
   const monthNames = [
@@ -326,10 +326,16 @@ export const Appointments: React.FC = () => {
                   <div
                     key={`day-${day}`}
                     onClick={() => handleDayClick(day)}
-                    className="aspect-square bg-[#0d0e12]/60 hover:bg-[#1f2029]/40 border border-gray-800/80 hover:border-purple-500/20 rounded-xl p-2 flex flex-col justify-between cursor-pointer transition-all group overflow-hidden"
+                    className={`aspect-square bg-[#0d0e12]/60 hover:bg-[#1f2029]/40 border rounded-xl p-1.5 sm:p-2 flex flex-col justify-between cursor-pointer transition-all group overflow-hidden ${
+                      selectedDay === day ? 'border-purple-500 ring-1 ring-purple-500' : 'border-gray-800/80 hover:border-purple-500/20'
+                    }`}
                   >
-                    <span className="text-xs font-bold text-gray-500 group-hover:text-gray-300">{day}</span>
-                    <div className="flex-1 flex flex-col gap-1 mt-1 overflow-y-auto scrollbar-none">
+                    <span className={`text-[10px] sm:text-xs font-bold group-hover:text-gray-300 ${
+                      selectedDay === day ? 'text-purple-400' : 'text-gray-500'
+                    }`}>{day}</span>
+                    
+                    {/* Desktop Text Labels */}
+                    <div className="hidden md:flex flex-1 flex-col gap-1 mt-1 overflow-y-auto scrollbar-none">
                       {dayAppts.slice(0, 3).map((appt) => (
                         <div
                           key={appt.id}
@@ -349,11 +355,100 @@ export const Appointments: React.FC = () => {
                         </div>
                       )}
                     </div>
+
+                    {/* Mobile Indicator Dots */}
+                    <div className="flex gap-1 justify-center mt-auto md:hidden overflow-hidden max-w-full pb-0.5">
+                      {dayAppts.slice(0, 3).map((appt) => (
+                        <span
+                          key={appt.id}
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            appt.purpose === 'Site Survey' ? 'bg-purple-500' :
+                            appt.purpose === 'Negotiation' ? 'bg-amber-500' :
+                            'bg-blue-500'
+                          }`}
+                        />
+                      ))}
+                      {dayAppts.length > 3 && (
+                        <span className="w-1 h-1 bg-gray-500 rounded-full shrink-0 self-center" />
+                      )}
+                    </div>
                   </div>
                 );
               })}
             </div>
           </div>
+
+          {/* Daily Agenda Panel (Mobile-optimized appointment list) */}
+          {selectedDay !== null && (
+            <div className="mt-5 p-4 bg-[#16171d] border border-gray-800 rounded-2xl space-y-4 shadow-xl">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-purple-400" />
+                  Agenda: {monthNames[currentMonth]} {selectedDay}, {currentYear}
+                </h4>
+                <button
+                  onClick={() => {
+                    const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}T09:00`;
+                    setScheduledAt(dateStr);
+                    setIsModalOpen(true);
+                  }}
+                  className="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-semibold cursor-pointer transition-colors shadow-lg shadow-purple-900/20"
+                >
+                  + Add Appointment
+                </button>
+              </div>
+
+              {roleFilteredAppts.filter(appt => {
+                if (!appt.scheduled_at) return false;
+                const dateStr = appt.scheduled_at.replace(' ', 'T');
+                const utcDate = dateStr.endsWith('Z') ? dateStr : dateStr + 'Z';
+                const dateObj = new Date(utcDate);
+                return (
+                  dateObj.getFullYear() === currentYear &&
+                  dateObj.getMonth() === currentMonth &&
+                  dateObj.getDate() === selectedDay
+                );
+              }).length === 0 ? (
+                <p className="text-xs text-gray-500 italic py-2">No appointments scheduled for this day.</p>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {roleFilteredAppts.filter(appt => {
+                    if (!appt.scheduled_at) return false;
+                    const dateStr = appt.scheduled_at.replace(' ', 'T');
+                    const utcDate = dateStr.endsWith('Z') ? dateStr : dateStr + 'Z';
+                    const dateObj = new Date(utcDate);
+                    return (
+                      dateObj.getFullYear() === currentYear &&
+                      dateObj.getMonth() === currentMonth &&
+                      dateObj.getDate() === selectedDay
+                    );
+                  }).map(appt => {
+                    const localDate = new Date(appt.scheduled_at.replace(' ', 'T'));
+                    const formattedTime = localDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    return (
+                      <div key={appt.id} className="p-3 bg-[#0d0e12]/60 border border-gray-800/80 rounded-xl flex items-center justify-between text-xs gap-3">
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-bold text-gray-200 truncate">{appt.title}</span>
+                            <span className={`px-1.5 py-0.5 rounded text-[8px] font-bold border uppercase tracking-wide shrink-0 ${
+                              appt.purpose === 'Site Survey' ? 'bg-purple-950/20 text-purple-400 border-purple-500/10' :
+                              appt.purpose === 'Negotiation' ? 'bg-amber-950/20 text-amber-400 border-amber-500/10' :
+                              'bg-blue-950/20 text-blue-400 border-blue-500/10'
+                            }`}>
+                              {appt.purpose}
+                            </span>
+                          </div>
+                          {appt.notes && <p className="text-[10px] text-gray-500 italic max-h-12 overflow-y-auto">"{appt.notes}"</p>}
+                          <p className="text-[10px] text-gray-600">Status: <span className="text-gray-400">{appt.status}</span> | Tech: <span className="text-purple-400">{appt.assigned_engineer?.name || 'Pending'}</span></p>
+                        </div>
+                        <span className="text-purple-400 font-bold shrink-0 bg-purple-950/20 border border-purple-500/10 px-2 py-1 rounded-lg">{formattedTime}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       ) : filteredAppts.length === 0 ? (
         <div className="text-center py-16 bg-[#16171d] border border-gray-800 rounded-2xl">

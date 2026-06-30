@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
-import { Shield, Menu, X, Bell, Search, Sun, CheckCircle } from 'lucide-react';
+import { Shield, Menu, X, Bell, Sun, Moon, CheckCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 
@@ -18,6 +18,19 @@ export const MainLayout: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = useAuth();
   const location = useLocation();
+  
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => 
+    (localStorage.getItem('theme') as 'light' | 'dark') || 'dark'
+  );
+
+  useEffect(() => {
+    if (theme === 'light') {
+      document.documentElement.classList.add('light');
+    } else {
+      document.documentElement.classList.remove('light');
+    }
+    localStorage.setItem('theme', theme);
+  }, [theme]);
 
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -100,20 +113,15 @@ export const MainLayout: React.FC = () => {
               </Link>
             </div>
 
-            {/* Search Everywhere & Tools */}
+            {/* Theme Toggle & Tools */}
             <div className="flex items-center gap-4">
-              <div className="relative hidden md:block w-72">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-500" />
-                <input
-                  type="text"
-                  placeholder="Search everywhere..."
-                  className="w-full pl-10 pr-4 py-2 bg-[#0d0e12] border border-gray-800 rounded-xl focus:border-purple-500 focus:ring-1 focus:ring-purple-500/20 text-sm outline-none text-gray-200"
-                />
-              </div>
-
               {/* Action Buttons */}
-              <button className="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg cursor-pointer">
-                <Sun className="w-5 h-5" />
+              <button
+                onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+                className="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg cursor-pointer"
+                title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+              >
+                {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
               </button>
               
               {/* Notification Popover Container */}

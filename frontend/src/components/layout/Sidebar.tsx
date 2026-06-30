@@ -38,8 +38,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
   const links = [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['Admin', 'Sales', 'Service'] },
     { to: '/users', label: 'User Management', icon: UserCheck, roles: ['Admin'] },
-    { to: '/customers', label: 'Customers', icon: Building2, roles: ['Admin', 'Sales'] },
-    { to: '/leads', label: 'Leads', icon: Users, roles: ['Admin', 'Sales'] },
+    { to: '/customers', label: 'Customers', icon: Building2, roles: ['Admin', 'Sales', 'Service'] },
+    { to: '/leads', label: 'Leads', icon: Users, roles: ['Admin', 'Sales', 'Service'] },
     { to: '/appointments', label: 'Appointments', icon: PhoneCall, roles: ['Admin', 'Sales', 'Service'] },
     { to: '/surveys', label: 'Site Surveys', icon: ClipboardList, roles: ['Admin', 'Service'] },
     { to: '/proposals', label: 'Proposals', icon: FileText, roles: ['Admin', 'Sales'] },

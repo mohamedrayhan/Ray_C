@@ -68,16 +68,27 @@ export const SiteSurveys: React.FC = () => {
   const fetchData = async () => {
     setIsLoading(true);
     try {
-      const [surveysRes, leadsRes, custsRes] = await Promise.all([
-        api.get('/surveys/'),
-        api.get('/leads/'),
-        api.get('/customers/')
-      ]);
+      const surveysRes = await api.get('/surveys/');
       setSurveys(surveysRes.data);
-      setLeads(leadsRes.data);
-      setCustomers(custsRes.data);
     } catch (err) {
       console.error('Failed to load surveys', err);
+      setSurveys([]);
+    }
+
+    try {
+      const leadsRes = await api.get('/leads/');
+      setLeads(leadsRes.data);
+    } catch (err) {
+      console.warn('Silent boundary check: leads list not readable by this role.', err);
+      setLeads([]);
+    }
+
+    try {
+      const custsRes = await api.get('/customers/');
+      setCustomers(custsRes.data);
+    } catch (err) {
+      console.warn('Silent boundary check: customers list not readable by this role.', err);
+      setCustomers([]);
     }
 
     try {
